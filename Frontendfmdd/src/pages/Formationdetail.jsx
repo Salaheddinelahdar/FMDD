@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom'; // Ajout de useNavigate
 import { useForm } from 'react-hook-form';
 import { ChevronLeft } from 'lucide-react';
-
+import api from './axios';
 const formationsData = [
   { id: 1, title: "Gestion durable des ressources en eau", instructor: "Dr. Nadia Fathi", date: "10 Sept - 15 Oct 2025", cost: "750 MAD", image: "https://images.pexels.com/photos/1774218/pexels-photo-1774218.jpeg?auto=compress&cs=tinysrgb&w=600", isFree: false, type: "Certification", description: "Cette formation offre une introduction complète aux pratiques durables en gestion des ressources en eau.", content: "Programme :\n- Introduction aux enjeux\n- Gestion et optimisation des ressources\n- Études de cas pratiques\n\nAvantages :\n- Certification reconnue\n- Encadrement par des experts du secteur" },
   { id: 2, title: "Entrepreneuriat vert et économie circulaire", instructor: "Prof. Hassan Alaoui", date: "5 Oct - 20 Nov 2025", cost: "950 MAD", image: "https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg?auto=compress&cs=tinysrgb&w=600", isFree: false, type: "Diplôme", description: "Développez vos compétences en entrepreneuriat vert afin de promouvoir des modèles économiques circulaires.", content: "Programme :\n- Concepts clés de l'économie circulaire\n- Stratégies entrepreneuriales\n- Ateliers pratiques et mentoring\n\nAvantages :\n- Networking\n- Projets collaboratifs" },
@@ -30,10 +30,23 @@ const FormationDetail = () => {
 
   const { register, handleSubmit, formState: { errors } } = useForm();
 
-  const onSubmit = (data) => {
-    console.log("Formulaire soumis avec succès !", data);
-    // Ajoutez ici la logique pour envoyer les données au serveur si nécessaire
-  };
+ 
+const onSubmit = async (data) => {
+  try {
+    await api.post('/v1/formations/inscription', {
+      formation_id: formation.id,
+      nom_complet: data.fullName,
+      email: data.email,
+      telephone: data.phone
+    });
+
+    alert("Inscription réussie 🎉");
+    setShowForm(false);
+  } catch (error) {
+    console.error(error);
+    alert("Erreur lors de l'inscription");
+  }
+};
 
   const handleBack = () => {
     navigate("/formations"); // Utilisation de navigate pour rediriger

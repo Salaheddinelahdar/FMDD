@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\NewsletterController;
 
 // ✅ ADDED MISSING IMPORTS
 use App\Http\Controllers\Api\V1\FormationController;
+use App\Http\Controllers\Api\V1\FormationInscriptionController;
 use App\Http\Controllers\Api\V1\InsertionController;
 use App\Http\Controllers\Api\V1\TemoignageController;
 
@@ -85,6 +86,7 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::post('/payments/webhook', [PaymentController::class, 'webhook']);
+     Route::post('/formations/inscription', [FormationInscriptionController::class,'store']);
 });
 
 // ========== ROUTES PROTÉGÉES ==========
@@ -170,4 +172,6 @@ Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
     Route::middleware('role:super_admin')->group(function () {
         // Routes super admin
     });
+  
+
 });

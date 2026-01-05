@@ -20,7 +20,9 @@ const DashboardAdmin = () => {
     totalFormateurs: 0,
     totalAdherents: 0,
     totalMessages: 0,
+    totalFormations: 0, // Ajoutez ceci
     loading: true
+
   });
 
   useEffect(() => {
@@ -50,11 +52,14 @@ const DashboardAdmin = () => {
         temoignages: temoignagesRes.data.data || [],
         blogPosts: blogRes.data.data || [],
         galleryItems: galleryRes.data.data || [],
-        totalUsers: statsRes.data.total_users || 0,
-        totalFormateurs: statsRes.data.total_formateurs || 0,
-        totalAdherents: statsRes.data.total_adherents || 0,
-        totalMessages: statsRes.data.total_messages || 0,
-        loading: false
+       // RÉCUPÉRATION DES COMPTEURS DEPUIS LE ADMIN_CONTROLLER
+      totalUsers: statsRes.data.total_users || 0,
+      totalAdherents: statsRes.data.total_adherents || 0,
+      totalFormations: statsRes.data.total_formations || 0, // 👈 RÉCUPÉRATION ICI
+      totalProjets: statsRes.data.total_projets || 0,       // 👈 AJOUTÉ
+      totalEvenements: statsRes.data.total_evenements || 0, // 👈 AJOUTÉ
+      totalMessages: statsRes.data.total_messages || 0,
+      loading: false
       });
     } catch (error) {
       console.error('Erreur lors du chargement du dashboard:', error);
@@ -97,8 +102,9 @@ const DashboardAdmin = () => {
         </div>
         <div className="bg-white shadow rounded-lg p-6">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Formations</h3>
-          <p className="text-3xl font-semibold text-green-900">{stats.formations?.length || 0}</p>
-        </div>
+<p className="text-3xl font-semibold text-green-900">
+    {stats.totalFormations} {/* 👈 Utilisez la valeur directe ici */}
+  </p>        </div>
         <div className="bg-white shadow rounded-lg p-6">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Événements</h3>
           <p className="text-3xl font-semibold text-purple-900">{stats.evenements?.length || 0}</p>
