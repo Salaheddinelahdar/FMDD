@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AdminPageContent from '../../components/admin/AdminPageContent';
-import AdminTable from '../../components/admin/AdminTable';
-import axios from '../../axios'; // This instance already has /api/v1 as baseURL
+import api from '../../axios'; // Utilisez votre instance "api" ou "axios" configurée
 import { useNotification } from '../../contexts/NotificationContext';
+import AdminTable1 from '../../components/admin/AdminTable1';
 
 const ProjetsAdmin = () => {
   const { addNotification } = useNotification();
   const [projets, setProjets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
+  const navigate = useNavigate();
   useEffect(() => {
     fetchProjets();
   }, []);
@@ -19,7 +19,7 @@ const ProjetsAdmin = () => {
     try {
       setLoading(true);
       // ✅ FIXED: Removed '/v1' because it's already in the baseURL configuration
-      const response = await axios.get('/projets');
+      const response = await api.get('api/v1/projets');
       
       setProjets(response.data.data || response.data);
       setError(null);
@@ -33,12 +33,11 @@ const ProjetsAdmin = () => {
   };
 
   const columns = [
-    { key: 'titre', label: 'Titre' },
-    { key: 'statut', label: 'Statut' },
-    { key: 'date', label: 'Date' },
-    { key: 'description', label: 'Description' }
-  ];
-
+  { key: 'titre_projet', label: 'Titre' },
+  { key: 'statut_projet', label: 'Statut' },
+  { key: 'date_projet', label: 'Date' },
+  { key: 'description_projet', label: 'Description' }
+];
   // Options de filtre
   const filterOptions = [
     { value: 'en_cours', label: 'En cours' },
@@ -59,7 +58,20 @@ const ProjetsAdmin = () => {
   const handlePageChange = (page) => {
     console.log('Page:', page);
   };
+const handleDelete = async (id) => {
+  if (!window.confirm("Supprimer ce projet ?")) return;
+  try {
+    await api.delete(`api/v1/projets/${id}`);
+    setProjets(prev => prev.filter(p => p.id !== id));
+    addNotification('Projet supprimé', 'success');
+  } catch (err) {
+    addNotification('Erreur lors de la suppression', 'error');
+  }
+};
 
+const handleEdit = (id) => {
+  navigate(`/admin/projets/edit/${id}`);
+};
   return (
     <AdminPageContent title="Gestion des Projets">
       <div className="flex justify-between items-center mb-4">
@@ -71,11 +83,13 @@ const ProjetsAdmin = () => {
         </Link>
       </div>
 
-      <AdminTable
-        columns={columns}
-        data={projets}
-        loading={loading} // Good practice to pass loading state if AdminTable supports it
-      />
+     <AdminTable1
+  columns={columns}
+  data={projets}
+  loading={loading}
+  onEdit={handleEdit}
+  onDelete={handleDelete}
+/>
     </AdminPageContent>
   );
 };

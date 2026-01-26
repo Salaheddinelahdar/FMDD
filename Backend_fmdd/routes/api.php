@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\NewsletterController;
 use App\Http\Controllers\Api\V1\FormationController;
 use App\Http\Controllers\Api\V1\FormationInscriptionController;
 use App\Http\Controllers\Api\V1\InsertionController;
+use App\Http\Controllers\Api\V1\ProjetController;
 use App\Http\Controllers\Api\V1\TemoignageController;
 
 // Routes publiques avec middleware web pour la newsletter
@@ -38,11 +39,16 @@ Route::middleware(['web'])->group(function () {
 
 // Autres routes publiques
 Route::prefix('v1')->group(function () {
+    Route::get('/projets', [ProjetController::class, 'index']);
+    Route::get('/projets/{id}', [ProjetController::class, 'show']);
+
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/contact', [ContactController::class, 'index']);
     Route::get('/contact/info', [ContactController::class, 'getInfoContact']);
     Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact');
+    Route::get('/formations', [FormationController::class, 'index']);
+    Route::get('/formations/{id}', [FormationController::class, 'show']);
     
     // Routes de la galerie publiques
     Route::get('/gallery', [GalleryController::class, 'index']);
@@ -93,7 +99,9 @@ Route::prefix('v1')->group(function () {
 Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
-
+   Route::middleware('role:admin')->prefix('admin')->group(function () {
+        Route::apiResource('projets', ProjetController::class)->except(['index','show']);
+    });
     Route::prefix('adherent')->group(function () {
         Route::get('/profile', [AdherentController::class, 'profile']);
         Route::put('/profile', [AdherentController::class, 'updateProfile']);
@@ -112,13 +120,14 @@ Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
         Route::get('/admin/stats', [AdminController::class, 'stats']); // api/v1/admin/stats
 
         // Fix 2: Resources (Map Frontend names to Backend Controllers)
-        Route::apiResource('formations', FormationController::class);
+        Route::apiResource('formations', FormationController::class)->except(['index','show']);
+        Route::apiResource('projets', ProjetController::class)->except(['index','show']);
+        
         Route::apiResource('insertions', InsertionController::class);
         Route::apiResource('temoignages', TemoignageController::class);
-        Route::apiResource('evenements', EventController::class); // Frontend calls it 'evenements'
+        Route::apiResource('evenements', EventController::class)->except(['index','show']); // Frontend calls it 'evenements'
         
         // 👇👇 THIS WAS THE MISSING LINE FOR PROJECTS 👇👇
-        Route::apiResource('projets', \App\Http\Controllers\Api\V1\ProjetController::class);
 
         Route::prefix('admin')->group(function () {
             Route::get('/adherents', [AdminController::class, 'adherents']);
@@ -142,6 +151,7 @@ Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
         Route::get('/{id}/demandes-partenariat', [DemandePartenariatProjetController::class, 'index']);
         Route::get('/{id}/demandes-sponsoring', [DemandeSponsoringProjetController::class, 'index']);
     });
+
 
     Route::middleware(['role:admin'])->group(function () {
         Route::post('/gallery', [GalleryController::class, 'store']);

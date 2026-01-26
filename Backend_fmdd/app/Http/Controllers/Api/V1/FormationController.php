@@ -13,16 +13,25 @@ class FormationController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+  public function index()
     {
-        // Fetch all formations, newest first
-        $formations = Formation::latest()->get();
-
-        // Return in 'data' format for Frontend compatibility
         return response()->json([
             'status' => 'success',
-            'data' => $formations
+            'data' => Formation::latest()->get()
         ]);
+    }
+
+    public function show($id)
+    {
+        $formation = Formation::find($id);
+
+        if (!$formation) {
+            return response()->json(['message' => 'Formation non trouvée'], 404);
+        }
+        return response()->json([
+        'status' => 'success',
+        'data' => $formation
+    ]);
     }
 
     /**
@@ -35,9 +44,10 @@ class FormationController extends Controller
             'titre' => 'required|string|max:255',
             'description' => 'required|string',
             'date_debut' => 'nullable|date',
+            'date_fin' => 'nullable|date',
             'lieu' => 'nullable|string',
             'prix' => 'nullable|numeric',
-            'image' => 'nullable|image|max:2048', // Max 2MB
+        'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
         if ($validator->fails()) {
@@ -48,36 +58,19 @@ class FormationController extends Controller
         }
 
         $data = $validator->validated();
-
         // 2. Handle Image Upload
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('formations', 'public');
             $data['image'] = $path;
         }
-
         // 3. Create logic
         $formation = Formation::create($data);
-
         return response()->json([
             'status' => 'success',
             'message' => 'Formation créée avec succès',
             'data' => $formation
-        ], 201);
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        $formation = Formation::find($id);
-
-        if (!$formation) {
-            return response()->json(['message' => 'Formation non trouvée'], 404);
-        }
-
-        return response()->json(['data' => $formation]);
-    }
+        ], 201);}
+    
 
     /**
      * Update the specified resource in storage.

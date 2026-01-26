@@ -23,39 +23,29 @@ export const AuthProvider = ({ children }) => {
 
   // 1. Fetch User (Check Session)
   const fetchUser = useCallback(async () => {
-    try {
-      const response = await api.get('/api/v1/me'); // Ensure route matches Laravel (usually /api/user)
-      
-      const userData = response.data.user || response.data.data || response.data;
-      
-      if (mountedRef.current) {
-        if (userData && (userData.id || userData.email)) {
-          console.log('✅ Utilisateur authentifié:', userData.email || userData.name);
-          setUser(userData);
-          setIsAuthenticated(true);
-        } else {
-            // Data returned but no valid user object found
-            setUser(null);
-            setIsAuthenticated(false);
-        }
-      }
-    } catch (error) {
-      if (mountedRef.current) {
-        // 401 is expected if not logged in; don't log as "Error"
-        if (error.response && error.response.status === 401) {
-            console.log('ℹ️ Visiteur non connecté (401)');
-        } else {
-            console.warn('⚠️ Erreur fetchUser:', error.message);
-        }
-        setUser(null);
-        setIsAuthenticated(false);
-      }
-    } finally {
-      if (mountedRef.current) {
-        setLoading(false);
-      }
+  try {
+    const response = await api.get('/api/v1/me');
+    const userData = response.data?.user || response.data;
+
+    if (mountedRef.current && userData) {
+      setUser(userData);
+      setIsAuthenticated(true);
     }
-  }, []);
+  } catch (error) {
+    if (mountedRef.current) {
+      if (error.response?.status === 401) {
+        console.info('ℹ️ Visiteur non connecté (401)');
+      } else {
+        console.warn('⚠️ Erreur fetchUser:', error.message);
+      }
+      setUser(null);
+      setIsAuthenticated(false);
+    }
+  } finally {
+    mountedRef.current && setLoading(false);
+  }
+}, []);
+
 
   // 2. Initial Load
   useEffect(() => {

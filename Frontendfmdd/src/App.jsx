@@ -3,7 +3,6 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-
 // Pages publiques
 import HomePage from './pages/HomePage';
 import Layout from './pages/Layout';
@@ -26,7 +25,9 @@ import SignupPage from './pages/auth/SignupPage';
 import PaiementPage from './pages/PaiementPage';
 import SoutienPage from './pages/SoutienPage';
 import UnauthorizedPage from './pages/UnauthorizedPage';
-
+import EvenementForm from './components/admin/EvenementForm';
+import FormationsAdmin from './pages/admin/FormationsAdmin';
+import FormationForm from './components/admin/FormationForm';
 // Dashboards
 import UserDashboard from './pages/dashboards/UserDashboard';
 import FormateurDashboard from './pages/dashboards/FormateurDashboard';
@@ -38,6 +39,8 @@ import { ProtectedRoute, AuthProvider, useAuth } from './contexts/AuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import Notification from './components/Notification';
 import LoginPage from './pages/auth/LoginPage';
+import FormationEdit from './components/admin/FormationEdit';
+import ProjetEdit from './components/admin/ProjetEdit';
 
 // Composant de redirection intelligent
 const DashboardRedirect = () => {
@@ -75,6 +78,9 @@ function App() {
               <Route path="projets" element={<ProjetsPage />} />
               <Route path="projets/:id" element={<DetailProjet />} />
               <Route path="evenements" element={<EvenementsPage />} />
+              <Route path="/admin/evenements/new" element={<EvenementForm />} />
+              <Route path="/admin/formations/edit/:id" element={<FormationEdit />} />
+              <Route path="/admin/projets/edit/:id" element={<ProjetEdit />} />
               <Route path="evenements/:id" element={<EventDetailPage />} />
               <Route path="insertion" element={<InsertionPage />} />
               <Route path="insertion/:id" element={<DetailInsertion />} />

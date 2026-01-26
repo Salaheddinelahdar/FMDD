@@ -5,12 +5,12 @@ import { SANCTUM_COOKIE_URL, API_CONFIG } from './config/api.config';
 const api = axios.create({
     baseURL: API_CONFIG.baseURL,
     withCredentials: true, // ESSENTIAL for Cookies/Sanctum
-    headers: {
-        ...API_CONFIG.headers,
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest'
-    },
+   headers: {
+    ...API_CONFIG.headers,
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest'
+},
+
     // Axios automatically looks for this cookie and adds it to the header
     xsrfCookieName: 'XSRF-TOKEN',
     xsrfHeaderName: 'X-XSRF-TOKEN',

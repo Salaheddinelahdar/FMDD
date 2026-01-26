@@ -33,7 +33,8 @@ const DashboardAdmin = () => {
     try {
       // ✅ FIX: Use full API paths with /api/v1 prefix
       const [projetsRes, formationsRes, evenementsRes, insertionsRes, 
-             temoignagesRes, blogRes, galleryRes, statsRes] = await Promise.all([
+             temoignagesRes, blogRes, galleryRes, statsRes] = await Promise.allSettled
+             ([
         axios.get('/api/v1/projets'),      // Admin protected route
         axios.get('/api/v1/formations'),   // Admin protected route
         axios.get('/api/v1/evenements'),   // Admin protected route
@@ -41,7 +42,8 @@ const DashboardAdmin = () => {
         axios.get('/api/v1/temoignages'),  // Admin protected route
         axios.get('/api/v1/blog'),         // Public route
         axios.get('/api/v1/gallery'),      // Public route
-        axios.get('/api/v1/stats')         // Admin protected route
+        axios.get('/api/v1/stats'),
+        axios.get('/api/v1/aprops')
       ]);
 
       setStats({

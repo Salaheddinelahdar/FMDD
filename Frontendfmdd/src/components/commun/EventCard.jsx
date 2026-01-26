@@ -8,7 +8,7 @@ const EventCard = ({ id, title, date, location, description, image, category, pr
       {image && (
         <div className="w-full md:w-1/4 min-h-[120px] md:h-auto rounded-md overflow-hidden">
           <img 
-            src={image} 
+            src={`${import.meta.env.VITE_API_BASE_URL}/storage/${image}`} 
             alt={title} 
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />

@@ -1,52 +1,57 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from '../../axios'; // ✅ Import axios
-import { useNotification } from '../../contexts/NotificationContext'; // ✅ Import notification
+import api from '../../axios';
+import { useNotification } from '../../contexts/NotificationContext';
 
 const ProjetForm = ({ projet = null }) => {
   const navigate = useNavigate();
-  const { addNotification } = useNotification(); // ✅ Use notification hook
+  const { addNotification } = useNotification();
   const isEditing = projet !== null;
-  const [loading, setLoading] = useState(false); // ✅ Add loading state
-
-  const [formData, setFormData] = useState(projet || {
-    titre: '',
-    description: '',
-    theme: '',
-    date: '',
-    statut: 'en_cours'
+  const [loading, setLoading] = useState(false);
+  // Initialisation avec les champs de la base de données
+  const [formData, setFormData] = useState({
+    titre_projet: projet?.titre_projet || '',
+    description_projet: projet?.description_projet || '',
+    theme: projet?.theme || '',
+    date_projet: projet?.date_projet ? projet.date_projet.split(' ')[0] : '',
+    statut_projet: projet?.statut_projet || 'en_cours',
+    localisation: projet?.localisation || '', // Obligatoire
+    duree: projet?.duree || '',     // Obligatoire
+    image: null
   });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
+      const data = new FormData();
+      // On ajoute tous les champs au FormData
+      Object.keys(formData).forEach(key => {
+        if (key === 'image') {
+          if (formData[key] instanceof File) data.append(key, formData[key]);
+        } else {
+          data.append(key, formData[key]);}});
       if (isEditing) {
-        // ✅ Update existing project
-        // Note: URL is just '/projets/ID', axios config adds /api/v1 automatically
-        await axios.put(`/projets/${projet.id}`, formData);
-        addNotification('Projet modifié avec succès', 'success');
+        data.append('_method', 'PUT'); // Indispensable pour Laravel avec FormData
+        await api.post(`api/v1/projets/${projet.id}`, data ,{
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+        addNotification('Projet mis à jour avec succès', 'success');
       } else {
-        // ✅ Create new project
-        // Note: URL is just '/projets', not '/v1/projets'
-        await axios.post('/projets', formData);
+        await api.post('api/v1/projets', data ,{
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
         addNotification('Projet créé avec succès', 'success');
       }
-      
       navigate('/admin/projets');
     } catch (error) {
-      console.error('Erreur lors de la sauvegarde:', error);
-      const message = error.response?.data?.message || 'Erreur lors de la sauvegarde';
-      addNotification(message, 'error');
+      console.error(error);
+      addNotification('Erreur lors de la sauvegarde', 'error');
     } finally {
       setLoading(false);
     }
@@ -55,107 +60,34 @@ const ProjetForm = ({ projet = null }) => {
   return (
     <div className="bg-white shadow rounded-lg p-6">
       <h2 className="text-2xl font-bold text-blue-800 mb-6">
-        {isEditing ? 'Modifier un projet' : 'Nouveau projet'}
+        {isEditing ? 'Modifier le projet' : 'Nouveau projet'}
       </h2>
-
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Titre
-          </label>
-          <input
-            type="text"
-            name="titre"
-            value={formData.titre}
-            onChange={handleChange}
-            className="w-full px-3 py-2 border rounded-lg"
-            required
-          />
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <input type="text" name="titre_projet" value={formData.titre_projet} onChange={handleChange} placeholder="Titre" className="border p-2 rounded" required />
+          <input type="text" name="theme" value={formData.theme} onChange={handleChange} placeholder="Thème" className="border p-2 rounded" />
+        </div>
+        
+        <div className="grid grid-cols-2 gap-4">
+          <input type="text" name="localisation" value={formData.localisation} onChange={handleChange} placeholder="Localisation (ex: Casablanca)" className="border p-2 rounded" required />
+          <input type="text" name="duree" value={formData.duree} onChange={handleChange} placeholder="Durée (ex: 6 mois)" className="border p-2 rounded" required />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Description
-          </label>
-          <textarea
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            className="w-full px-3 py-2 border rounded-lg"
-            rows="4"
-            required
-          />
-        </div>
+        <textarea name="description_projet" value={formData.description_projet} onChange={handleChange} placeholder="Description" className="w-full border p-2 rounded" rows="4" required />
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Thème
-          </label>
-          <input
-            type="text"
-            name="theme"
-            value={formData.theme}
-            onChange={handleChange}
-            className="w-full px-3 py-2 border rounded-lg"
-            required
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Date
-          </label>
-          <input
-            type="date"
-            name="date"
-            value={formData.date}
-            onChange={handleChange}
-            className="w-full px-3 py-2 border rounded-lg"
-            required
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Statut
-          </label>
-          <select
-            name="statut"
-            value={formData.statut}
-            onChange={handleChange}
-            className="w-full px-3 py-2 border rounded-lg"
-          >
+        <div className="grid grid-cols-3 gap-4">
+          <input type="date" name="date_projet" value={formData.date_projet} onChange={handleChange} className="border p-2 rounded" />
+          <select name="statut_projet" value={formData.statut_projet} onChange={handleChange} className="border p-2 rounded">
             <option value="en_cours">En cours</option>
             <option value="termine">Terminé</option>
-            <option value="a_venir">À venir</option>
           </select>
+          <input type="file" onChange={(e) => setFormData({...formData, image: e.target.files[0]})} className="p-1" />
         </div>
 
-        <div className="flex justify-end space-x-4">
-          <button 
-            type="button" 
-            onClick={() => navigate('/admin/projets')}
-            className="px-4 py-2 border rounded hover:bg-gray-50"
-            disabled={loading}
-          >
-            Annuler
-          </button>
-          <button 
-            type="submit" 
-            className={`bg-blue-800 text-white px-4 py-2 rounded hover:bg-blue-700 flex items-center ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
-            disabled={loading}
-          >
-            {loading ? (
-              <>
-                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                Enregistrement...
-              </>
-            ) : (
-              'Enregistrer'
-            )}
+        <div className="flex justify-end space-x-2 pt-4">
+          <button type="button" onClick={() => navigate('/admin/projets')} className="bg-gray-500 text-white px-4 py-2 rounded">Annuler</button>
+          <button type="submit" disabled={loading} className="bg-blue-800 text-white px-6 py-2 rounded">
+            {loading ? 'Traitement...' : 'Enregistrer'}
           </button>
         </div>
       </form>

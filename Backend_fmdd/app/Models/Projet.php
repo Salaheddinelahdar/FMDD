@@ -22,7 +22,8 @@ class Projet extends Model
         'objectif_projet',
         'grande_description',
     ];
-
+   
+   
     // Relations à ajouter plus tard (partenaires, sponsors, bénévoles)
     public function demandesBenevolat()
     {

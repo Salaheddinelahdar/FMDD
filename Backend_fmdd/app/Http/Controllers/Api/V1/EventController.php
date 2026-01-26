@@ -115,97 +115,89 @@ class EventController extends Controller
      * Create a new event.
      */
     public function store(Request $request)
-    {
-        // 1. Validate
-        $validated = $request->validate([
-            'titre' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'date' => 'required|date',
-            'heure' => 'nullable',
-            'lieu' => 'nullable|string',
-            'ville' => 'nullable|string',
-            'type_evenement' => 'nullable|string',
-            'categorie' => 'nullable|string',
-            'image' => 'nullable|image|max:5120', // Max 5MB
-            'limite_de_places' => 'nullable|integer',
-            'date_limite_d_inscription' => 'nullable|date',
-            'heure_limite_d_inscription' => 'nullable',
-            'prix' => 'nullable|numeric'
-        ]);
+{
+    $validated = $request->validate([
+        'titre' => 'required|string|max:255',
+        'description' => 'required|string',
+        'date' => 'required|date',
+        'ville' => 'required|string',
+        'type_evenement' => 'required|in:gratuit,payant',
+        // ✅ Noms mis à jour
+        'date_limite_inscription' => 'nullable|date',
+        'heure_limite_inscription' => 'nullable',
+        'prix' => 'nullable|numeric',
+        'limite_de_places' => 'nullable|integer',
+    ]);
 
-        // 2. Upload Image
-        if ($request->hasFile('image')) {
-            // Stores in storage/app/public/events
-            $path = $request->file('image')->store('events', 'public');
-            // Adds 'storage/' prefix for frontend access
-            $validated['image'] = 'storage/' . $path;
-        }
+    if ($request->hasFile('image')) {
+    $path = $request->file('image')->store('events', 'public');
+    // Enregistrez uniquement le path SANS le préfixe storage/
+    $validated['image'] = $path; 
+}
 
-        // 3. Save to DB
-        $event = Event::create($validated);
+    $event = Event::create($validated);
 
-        return response()->json([
-            'message' => 'Event created successfully',
-            'data' => $event
-        ], 201);
-    }
+    return response()->json(['status' => 'success', 'data' => $event], 201);
+}  
+   
 
-    /**
+  /**
      * Update an existing event.
      */
-    public function update(Request $request, $id)
-    {
-        $event = Event::findOrFail($id);
+  public function update(Request $request, $id)
+{
+    $event = Event::findOrFail($id);
 
-        // 1. Validate
-        $validated = $request->validate([
-            'titre' => 'sometimes|required|string|max:255',
-            'description' => 'nullable|string',
-            'date' => 'sometimes|required|date',
-            'heure' => 'nullable',
-            'ville' => 'nullable|string',
-            'image' => 'nullable|image|max:5120',
-            // Add other fields as 'nullable' or 'sometimes' so partial updates don't fail
-        ]);
+    // 1. Validation complète
+    $validated = $request->validate([
+        'titre' => 'sometimes|required|string|max:255',
+        'description' => 'sometimes|required|string',
+        'date' => 'sometimes|required|date',
+        'heure' => 'nullable',
+        'ville' => 'sometimes|required|string',
+        'type_evenement' => 'sometimes|required|in:gratuit,payant',
+        'prix' => 'nullable|numeric',
+        'limite_de_places' => 'nullable|integer',
+        'date_limite_inscription' => 'nullable|date',
+        'heure_limite_inscription' => 'nullable',
+        'image' => 'nullable|image|max:5120', // 5MB max
+    ]);
 
-        // 2. Handle Image Replacement
-        if ($request->hasFile('image')) {
-            // If there is an old image, delete it to save server space
-            if ($event->image && File::exists(public_path($event->image))) {
-                File::delete(public_path($event->image));
-            }
-            
-            // Upload new image
-            $path = $request->file('image')->store('events', 'public');
-            $validated['image'] = 'storage/' . $path;
-        }
-
-        // 3. Update DB
-        $event->update($validated);
-
-        return response()->json([
-            'message' => 'Event updated successfully',
-            'data' => $event
-        ]);
+    // 2. Gestion de l'image
+    if ($request->hasFile('image')) {
+        // Supprimer l'ancienne image si elle existe
+       if ($request->hasFile('image')) {
+    $path = $request->file('image')->store('events', 'public');
+    // Enregistrez uniquement le path SANS le préfixe storage/
+    $validated['image'] = $path; 
+}
     }
+
+    // 3. Mise à jour de la base de données
+    $event->update($validated);
+
+    return response()->json([
+        'status' => 'success',
+        'message' => 'Événement mis à jour avec succès',
+        'data' => $event
+    ]);
+}
 
     /**
      * Delete an event (Soft Delete).
      */
     public function destroy($id)
     {
-        $event = Event::find($id);
+    $event = Event::find($id);
 
-        if (!$event) {
-            return response()->json(['message' => 'Event not found'], 404);
-        }
+    if (!$event) {
+        return response()->json(['message' => 'Event not found'], 404);
+    }
 
-        // NOTE: Since we are using SoftDeletes in the Model, 
-        // we do NOT delete the physical image file here.
-        // If we deleted the image file, restoring the event later would result in a broken image.
-        
-        $event->delete(); // This updates 'deleted_at' column in DB
+    // Utilisez forceDelete() pour supprimer physiquement de la DB
+    $event->forceDelete(); 
 
-        return response()->json(['message' => 'Event moved to trash successfully']);
+    return response()->json(['message' => 'Événement supprimé définitivement']);
+
     }
 }

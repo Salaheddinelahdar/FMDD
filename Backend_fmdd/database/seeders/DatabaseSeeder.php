@@ -29,6 +29,8 @@ class DatabaseSeeder extends Seeder
             ProjetSeeder::class,
             DemandeBenevolatSeeder::class,
             CollaborationProjetSeeder::class,
+            FormationSeeder::class,
+
         ]);
     }
 }

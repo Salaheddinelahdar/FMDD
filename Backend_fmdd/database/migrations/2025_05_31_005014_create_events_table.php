@@ -15,13 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('titre', 255);
             $table->text('description');
-            $table->boolean('is_a_venir')->default(false);
-            $table->date("date_limite_d'inscription");
-            $table->time("heure_limite_d'inscription");
-            $table->date('date');
-            $table->time('heure');
-            $table->unsignedInteger('nombre_inscrits')->default(0);
-            $table->integer('limite_de_places')->default(0);
+            $table->boolean('is_a_venir')->default(false)->nullable();
+            $table->date("date_limite_inscription")->nullable(); 
+            $table->time("heure_limite_inscription")->nullable(); 
+            $table->date('date')->nullable();
+            $table->time('heure')->nullable();
+            $table->unsignedInteger('nombre_inscrits')->default(0)->nullable();
+            $table->integer('limite_de_places')->default(0)->nullable();
             $table->string('ville', 100);
             $table->string('image', 255)->nullable();
             $table->decimal('prix', 10, 2)->nullable(); // Null = gratuit

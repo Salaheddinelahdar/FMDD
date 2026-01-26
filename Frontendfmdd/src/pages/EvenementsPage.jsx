@@ -201,6 +201,7 @@ export default function EvenementsPage() {
                   onClick={() => handleEventClick(event.id)}
                   className="cursor-pointer hover:opacity-90 transition-opacity"
                 >
+                  
                   <EventCard
                     id={event.id}
                     title={event.titre}

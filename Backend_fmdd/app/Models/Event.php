@@ -12,23 +12,25 @@ class Event extends Model
 
     protected $table = 'events';
 
-    protected $fillable = [
-        'titre',
-        'description',
-        'is_a_venir',
-        'date_limite_d_inscription',
-        'heure_limite_d_inscription',
-        'date',
-        'heure',
-        'nombre_inscrits',
-        'limite_de_places',
-        'ville',
-        'image',
-        'prix',
-        'categorie',
-        'description_detaillee',
-        'type_evenement'
-    ];
+  // app/Models/Event.php
+
+protected $fillable = [
+    'titre',
+    'description',
+    'is_a_venir',
+    'date_limite_inscription', // ✅ Mis à jour
+    'heure_limite_inscription', // ✅ Mis à jour
+    'date',
+    'heure',
+    'nombre_inscrits',
+    'limite_de_places',
+    'ville',
+    'image',
+    'prix',
+    'categorie',
+    'description_detaillee',
+    'type_evenement'
+];
 
     protected $with = ['intervenants'];
 

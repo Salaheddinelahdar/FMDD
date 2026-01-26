@@ -607,3 +607,114 @@ CREATE TABLE projets_financeurs (
 
 -- Réactiver les vérifications de clés étrangères
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- --------
+-- 1️⃣ Jeunes diplômés & chercheurs d’emploi
+-- INSERT INTO services_profils
+-- (profil, services_offerts, modalites_acces, ordre_affichage, actif, created_at, updated_at)
+-- VALUES (
+--   'Jeunes diplômés & chercheurs d’emploi',
+--   '[
+--     "Formations certifiantes",
+--     "Coaching carrière",
+--     "Préparation aux entretiens",
+--     "Accès aux offres d’emploi",
+--     "Matching profil / emploi"
+--   ]',
+--   'Inscription sur la plateforme FMDD, création de profil professionnel et adhésion FMDD recommandée',
+--   1,
+--   1,
+--   NOW(),
+--   NOW()
+-- );
+
+-- 2️⃣ Étudiants & écoles partenaires (B2B)
+-- INSERT INTO services_profils
+-- (profil, services_offerts, modalites_acces, ordre_affichage, actif, created_at, updated_at)
+-- VALUES (
+--   'Étudiants des écoles partenaires',
+--   '[
+--     "Accès gratuit aux formations payantes FMDD",
+--     "Certificats de formation",
+--     "Participation aux événements FMDD",
+--     "Orientation professionnelle"
+--   ]',
+--   'Accès via abonnement actif de l’établissement partenaire (School Basic / Pro / Premium)',
+--   2,
+--   1,
+--   NOW(),
+--   NOW()
+-- );
+
+-- 3️⃣ Entrepreneurs & porteurs de projets
+-- INSERT INTO services_profils
+-- (profil, services_offerts, modalites_acces, ordre_affichage, actif, created_at, updated_at)
+-- VALUES (
+--   'Entrepreneurs & porteurs de projets',
+--   '[
+--     "Incubation de projets",
+--     "Mentorat entrepreneurial",
+--     "Élaboration de business plan",
+--     "Recherche de financements",
+--     "Mise en réseau avec partenaires"
+--   ]',
+--   'Dépôt de projet via la plateforme et sélection par le comité FMDD',
+--   3,
+--   1,
+--   NOW(),
+--   NOW()
+-- );
+
+-- 4️⃣ Recruteurs & entreprises
+-- INSERT INTO services_profils
+-- (profil, services_offerts, modalites_acces, ordre_affichage, actif, created_at, updated_at)
+-- VALUES (
+--   'Recruteurs & entreprises',
+--   '[
+--     "Publication d’offres d’emploi",
+--     "Accès à une base de profils qualifiés",
+--     "Matching intelligent candidat / poste",
+--     "Visibilité marque employeur"
+--   ]',
+--   'Souscription à un abonnement recruteur via la plateforme FMDD',
+--   4,
+--   1,
+--   NOW(),
+--   NOW()
+-- );
+
+-- 5️⃣ Adhérents FMDD
+-- INSERT INTO services_profils
+-- (profil, services_offerts, modalites_acces, ordre_affichage, actif, created_at, updated_at)
+-- VALUES (
+--   'Adhérents FMDD',
+--   '[
+--     "Réduction sur les formations",
+--     "Priorité aux offres d’emploi",
+--     "Accès à des événements exclusifs",
+--     "Accompagnement personnalisé"
+--   ]',
+--   'Adhésion FMDD validée avec paiement en ligne et carte d’adhérent active',
+--   5,
+--   1,
+--   NOW(),
+--   NOW()
+-- );
+
+-- 6️⃣ Utilisateurs Premium
+-- INSERT INTO services_profils
+-- (profil, services_offerts, modalites_acces, ordre_affichage, actif, created_at, updated_at)
+-- VALUES (
+--   'Utilisateurs Premium',
+--   '[
+--     "Accès total aux formations",
+--     "Priorité maximale emploi",
+--     "Coaching personnalisé",
+--     "Accès gratuit aux événements FMDD"
+--   ]',
+--   'Souscription à un abonnement Premium mensuel ou annuel',
+--   6,
+--   1,
+--   NOW(),
+--   NOW()
+-- );

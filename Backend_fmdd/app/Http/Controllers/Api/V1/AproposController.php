@@ -50,18 +50,13 @@ class AproposController extends Controller
     /**
      * Récupérer uniquement les informations générales
      */
-    public function getInfosGenerales(): JsonResponse
-    {
-        $apropos = Apropos::first();
-        
-        if (!$apropos) {
-            return response()->json([
-                'message' => 'Informations non trouvées'
-            ], 404);
-        }
+   public function getInfosGenerales(): JsonResponse
+{
+    return response()->json(
+        Apropos::first() ?? []
+    );
+}
 
-        return response()->json($apropos);
-    }
 
     /**
      * Récupérer l'équipe FMDD
@@ -114,25 +109,13 @@ class AproposController extends Controller
     /**
      * Récupérer les services par profil
      */
-    public function getServicesProfils(): JsonResponse
-    {
-        try {
-            $services = ServiceProfil::where('actif', true)
-                ->orderBy('ordre_affichage')
-                ->get();
+ public function getServicesProfils(): JsonResponse
+{
+    $services = ServiceProfil::where('actif', true)
+        ->orderBy('ordre_affichage')
+        ->get();
 
-            if ($services->isEmpty()) {
-                return response()->json([
-                    'message' => 'Aucun service par profil trouvé'
-                ], 404);
-            }
+    return response()->json($services);
+}
 
-            return response()->json($services);
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Erreur lors de la récupération des services par profil',
-                'error' => $e->getMessage()
-            ], 500);
-        }
-    }
 }

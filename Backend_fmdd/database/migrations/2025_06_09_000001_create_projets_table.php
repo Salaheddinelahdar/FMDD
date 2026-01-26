@@ -10,16 +10,16 @@ class CreateProjetsTable extends Migration
     {
         Schema::create('projets', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('titre_projet');
-            $table->text('description_projet');
+            $table->string('titre_projet')->nullable();
+            $table->text('description_projet')->nullable();
             $table->string('theme')->nullable();
             $table->timestamp('date_projet')->nullable();
             $table->string('statut_projet')->nullable();
             $table->string('image')->nullable();
             $table->text('description_detaillee')->nullable();
             $table->string('organisateur')->nullable();
-            $table->string('localisation');
-            $table->string('duree');
+            $table->string('localisation')->nullable();
+            $table->string('duree')->nullable();
             $table->string('image_partenaire')->nullable();
             $table->text('objectif_projet')->nullable();
             $table->text('grande_description')->nullable();
